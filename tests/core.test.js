@@ -184,3 +184,47 @@ test('catalog matches the price sheet: single prices, includes, and minimum orde
  const mins=new Map(store.corporateServices().flatMap(s=>s.options.map(o=>[o.id,o.min])));
  assert.equal(mins.get('costillas-bbq'),10);assert.equal(mins.get('amasijos'),10);assert.equal(mins.get('montanera'),null);assert.equal(mins.get('sandwich-cubano'),null);
 });
+test('season guide keeps the written order, shows each product once and ignores unknown ids',async()=>{
+ const {seasonGroups}=await import('../dist/src/domain/catalog.js');
+ const {seasons}=await import('../dist/src/content/season.js');
+ const items=[{id:'a'},{id:'b'},{id:'c'}];
+ const groups=seasonGroups([{id:'a'},{id:'b',image:'b.webp'},{id:'c'}],[{title:'Regalar',items:['b','zz','a'],cover:'a'},{title:'Mesa',items:['a','c']},{title:'Vacío',items:['zz']}]);
+ assert.deepEqual(groups.map(g=>g.cover.id),['a','c'],'la portada es la indicada o la primera con foto');
+ assert.deepEqual(groups.map(g=>[g.title,g.products.map(p=>p.id)]),[['Regalar',['b','a']],['Mesa',['c']]]);
+ assert.deepEqual(seasonGroups(items),[]);
+ const store=createStorefront(catalogRepository),guide=store.seasonGroups(seasons.navidad.groups);
+ const written=seasons.navidad.groups.flatMap(g=>g.items);
+ assert.equal(guide.flatMap(g=>g.products).length,written.length,'cada id de la guía existe y aparece una sola vez');
+ assert.match(seasons.navidad.status,/\{n\}/);
+});
+test('season promos invite without bothering: warm-up, gap, limit, once each, none after WhatsApp',async()=>{
+ const {promoFor,promoMessage,PROMO_RULES}=await import('../dist/src/domain/promos.js');
+ const {createPromos}=await import('../dist/src/application/promos.js');
+ const promos=[{id:'a',trigger:'guia-1',message:'A'},{id:'b',trigger:'guia-2',message:'B'},{id:'c',trigger:'guia-3',message:'C'}];
+ const h={start:0,last:0,shown:[],seen:[],done:false};
+ assert.equal(promoFor('guia-1',promos,h,PROMO_RULES.warmup-1),null,'nunca al entrar');
+ assert.equal(promoFor('guia-1',promos,h,PROMO_RULES.warmup).id,'a');
+ assert.equal(promoFor('guia-1',promos,{...h,shown:['a'],last:20000},20000+PROMO_RULES.gap),null,'cada uno una vez');
+ assert.equal(promoFor('guia-2',promos,{...h,shown:['a'],last:20000},20000+PROMO_RULES.gap-1),null,'separados');
+ assert.equal(promoFor('guia-2',promos,{...h,shown:['a'],last:20000},20000+PROMO_RULES.gap).id,'b');
+ assert.equal(promoFor('guia-3',promos,{...h,shown:['a','b'],last:1},999999),null,'máximo por visita');
+ assert.equal(promoFor('guia-2',promos,{...h,seen:['b']},999999),null,'lo que la persona ya abrió no aparece solo');
+ assert.equal(promoFor('guia-1',promos,{...h,done:true},999999),null,'nada después de escribir por WhatsApp');
+ const cena={message:'Quiero {items}. ¿Precio?',options:[{label:'el rollo'},{label:'el cañón'}]};
+ assert.equal(promoMessage(cena,[]),null,'falta elegir');
+ assert.equal(promoMessage(cena,[1]),'Quiero el cañón. ¿Precio?');
+ assert.equal(promoMessage(cena,[1,0,1]),'Quiero el rollo y el cañón. ¿Precio?');
+ assert.equal(promoMessage(promos[0]),'A');
+ let now=0,saved=null;const storage={read:()=>saved,write:v=>{saved=JSON.parse(JSON.stringify(v))}};
+ const service=createPromos({promos,storage,clock:()=>now});
+ assert.equal(service.offer('guia-1'),null);assert.equal(service.waiting('guia-1'),true,'aún no, pero queda por ofrecer');
+ now=PROMO_RULES.warmup;assert.equal(service.offer('guia-1').id,'a');assert.equal(service.offer('guia-1'),null);assert.equal(service.waiting('guia-1'),false);
+ service.seen('b');now+=PROMO_RULES.gap;assert.equal(service.offer('guia-2'),null);
+ const again=createPromos({promos,storage,clock:()=>now});assert.equal(again.offer('guia-1'),null,'la visita recuerda lo mostrado');
+ again.finish();now+=PROMO_RULES.gap;assert.equal(again.offer('guia-3'),null);
+ const {seasons}=await import('../dist/src/content/season.js');
+ for(const p of seasons.navidad.promos){
+  const message=p.options?promoMessage(p,p.options.map((_,i)=>i)):promoMessage(p);
+  assert.ok(message&&!message.includes('{items}'),'mensaje completo: '+p.id);
+ }
+});

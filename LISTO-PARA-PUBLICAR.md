@@ -57,6 +57,15 @@ Cómo se aplica el mínimo en la página: la tarjeta dice «Mínimo 10», el det
 
 Campos del catálogo (explicados en la cabecera de `products.js`): `price` (precio único), `presentations` (opciones con precio; admiten `note`, `min` y `group` para agruparlas con un subtítulo), `min` (pedido mínimo del producto), `includes` (lista «Incluye»), `extra` (nota bajo esa lista), `steps` (instrucciones plegables) y `highlight` (el producto insignia: brilla en la colección y muestra ese texto como sello; hoy es Caja Deluxe con «La joya de la casa». Solo uno a la vez; para quitar el efecto, borra el campo. El texto es una frase de la casa: no pongas ahí «la más vendida» ni nada que no se pueda respaldar). `npm run check` valida que precios y mínimos sean enteros positivos y cuenta cuántos productos se cotizan y cuántos tienen mínimo.
 
+## Modo Navidad: encender, alargar, apagar
+
+- Está activo del 1 al 31 de diciembre de 2026 (fecha del teléfono o computador de quien visita) y el 1 de enero vuelve solo la versión de siempre, sin publicar nada.
+- **Alargarlo** (por ejemplo hasta Reyes): en `dist/index.html`, cambia la fecha final de `<meta name="nore-season" content="navidad 2026-12-01 2026-12-31">`. **Apagarlo ya**: borra esa línea. **El próximo año**: cambia las dos fechas.
+- **La guía** («Para regalar», «Para la mesa de Navidad», «Para novenas y reuniones») está en `dist/src/content/season.js`: mueve ids entre grupos o cambia el orden; `cover` elige la foto de la esfera de cada grupo. Grupos de 6 o 12 llenan filas completas. Son sugerencias de la casa. `npm run check` avisa si un id no existe, se repite o la portada no está en su grupo.
+- **Por confirmar con Nore**: la frase «Pide con tiempo: Nore te confirma la fecha» y si quiere fijar una fecha límite real para pedidos del 24 y 31; si la define, se puede escribir en la cinta.
+- **Encargos de Navidad** (modales con botón a WhatsApp): textos y mensajes en `promos` de `dist/src/content/season.js`; fotos en `dist/assets/navidad/`. Confirmado con Nore: la panna cotta es italiana y en presentación individual (su modal enlaza a su ficha; ni el modal ni su tarjeta muestran precio) y el rollo de carne no lleva aceitunas. **Por confirmar**: lo que se describe de la caja navideña (sale de la foto) y si quiere publicar precios o tamaños del rollo, el cañón y la caja, o una fecha límite real. Las fotos de los afiches llevan «Imagen ilustrativa». El afiche «¡Haz tu pedido con anticipación!» no se usa como imagen: su frase quedó como título pequeño del modal de la cena.
+- **Probar**: añade `?temporada=navidad` o `?temporada=off` a la dirección.
+
 ## Embudo de ventas: qué confirmar y completar
 
 El visitante elige en la colección (con tamaño guiado por número de personas), revisa su selección con complementos y envía una cotización por WhatsApp que ya lleva la ocasión y las personas. Todo sale de `dist/src/content/funnel.js`.

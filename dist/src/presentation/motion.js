@@ -143,10 +143,13 @@ export function transition(update) {
   if (!('startViewTransition' in document) || reduced.matches) return update();
   const mark = card => { card.style.viewTransitionName = `p-${card.dataset.product}`; card.style.viewTransitionClass = 'card'; };
   const clear = card => { card.style.viewTransitionName = ''; card.style.viewTransitionClass = ''; };
-  const cards = () => document.querySelectorAll('#products .product');
+  // Solo tarjetas de producto: cada nombre de transición debe ser único (las de encargos no llevan `data-product`).
+  const cards = () => document.querySelectorAll('#products .product[data-product]');
   cards().forEach(mark);
   transitioning++;
   const view = document.startViewTransition(() => { update(); cards().forEach(mark); });
+  // Si el navegador cancela la transición (pestaña oculta, otra en curso), el contenido ya quedó actualizado.
+  view.ready.catch(() => {});
   view.finished.finally(() => { transitioning--; if (!transitioning) cards().forEach(clear); });
 }
 

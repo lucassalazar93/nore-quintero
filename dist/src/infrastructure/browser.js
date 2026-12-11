@@ -4,7 +4,28 @@ export function createPreferenceStorage(key) {
     write(value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Memory state remains usable. */ } }
   };
 }
+/** Igual que createPreferenceStorage, pero solo dura la visita (se borra al cerrar la pestaña). */
+export function createSessionStorage(key) {
+  return {
+    read() { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch { return null; } },
+    write(value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* Memory state remains usable. */ } }
+  };
+}
 export const clipboard = {copy: text => navigator.clipboard.writeText(text)};
+/**
+ * Compartir un enlace: en el teléfono abre el menú del sistema (WhatsApp, Instagram, mensajes…); donde no existe,
+ * copia el enlace. Devuelve 'shared', 'copied', 'cancelled' (la persona cerró el menú) o 'unavailable'.
+ */
+export const sharer = {
+  async share({title, text, url}) {
+    if (navigator.share) {
+      try { await navigator.share({title, text, url}); return 'shared'; }
+      catch (error) { if (error?.name === 'AbortError') return 'cancelled'; }
+    }
+    try { await navigator.clipboard.writeText(url); return 'copied'; }
+    catch { return 'unavailable'; }
+  }
+};
 export const messenger = {
   open(number, text) {
     if (!/^\d{7,15}$/.test(number)) throw new Error('Número internacional inválido');

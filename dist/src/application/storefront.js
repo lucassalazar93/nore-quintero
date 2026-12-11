@@ -1,4 +1,4 @@
-import {changeQuantity, filterProducts, categories, selectionLines, selectionTotal, startingPrice, formatPrice, pricePerPortion, bestFit, relatedProducts, portionRange, firstQuantity, minimumIssues} from '../domain/catalog.js';
+import {changeQuantity, filterProducts, categories, selectionLines, selectionTotal, startingPrice, formatPrice, pricePerPortion, bestFit, relatedProducts, portionRange, firstQuantity, minimumIssues, seasonGroups} from '../domain/catalog.js';
 import {selectionMessage, customMessage, corporateMessage, withReason} from '../domain/messages.js';
 import {nextOccasion} from '../domain/calendar.js';
 /**
@@ -35,6 +35,8 @@ export function createStorefront(repository) {
     sizes: product => lines.filter(line => line.product === product && portionRange(line.label)).length,
     fit: (product, guests) => bestFit(lines.filter(line => line.product === product), guests),
     related: (productIds, limit) => relatedProducts(products, productIds, funnel.pairings, limit),
+    /** Guía de una temporada (`groups` de content/season.js) con los productos reales del catálogo. */
+    seasonGroups: groups => seasonGroups(products, groups),
     guestOptions: () => funnel.guestOptions ?? [],
     testimonials: () => funnel.testimonials ?? [],
     upcoming: now => (funnel.calendar ? nextOccasion(now, funnel.calendar, funnel.calendarWindowDays) : null),

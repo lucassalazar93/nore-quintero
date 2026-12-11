@@ -1,0 +1,265 @@
+/*
+ * Modo de temporada (Navidad): una guía de regalos editorial encima de la identidad de la casa.
+ * Todo depende de <html data-season="navidad">, que pone el guion inicial de index.html según <meta name="nore-season">.
+ * Fuera de temporada solo actúan las dos primeras reglas. Sistema completo: .claude/skills/nore-navidad-lujo/SKILL.md.
+ *
+ * Superficies oscuras (terciopelo vino o verde) solo en: panel de portada, empresas, cierre y pantalla de entrada.
+ * Movimiento: titileo del alumbrado (solo con la portada a la vista) y un vaivén de las esferas al aparecer. Nada en bucle
+ * fuera de la portada; con «reducir movimiento», todo quieto.
+ */
+
+/* Versión de siempre (.not-navidad) o de temporada (.is-navidad): nunca las dos. */
+html:not([data-season=navidad]) .is-navidad{display:none!important}
+html[data-season=navidad] .not-navidad{display:none!important}
+
+[data-season=navidad]{
+  --pine:#0f3d3a;--champagne:#f5dabf;--gold-light:#e2bf78;--ivory:#fff4e3;
+  /* Grano del terciopelo y copos tono sobre tono (9 %): imágenes fijas, sin filtros en vivo. */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --snow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cdefs%3E%3Cpath id='a' d='M0-15V15M-4-11 0-7 4-11M-4 11 0 7 4 11'/%3E%3Cg id='f'%3E%3Cuse href='%23a'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/g%3E%3C/defs%3E%3Cg fill='none' stroke='%23f5dabf' stroke-opacity='.09' stroke-width='1.1' stroke-linecap='round'%3E%3Cuse href='%23f' x='48' y='52'/%3E%3Cuse href='%23f' transform='translate(162 150) scale(.7)'/%3E%3Cuse href='%23f' transform='translate(170 34) scale(.45)'/%3E%3Cuse href='%23f' transform='translate(40 176) scale(.5)'/%3E%3C/g%3E%3C/svg%3E");
+  --velvet-wine:var(--snow),var(--grain),radial-gradient(120% 75% at 18% 0%,#962a49 0,#962a4900 58%),radial-gradient(90% 80% at 100% 100%,#2f030d 0,#2f030d00 62%),linear-gradient(165deg,#76163a,#560920);
+  --velvet-pine:var(--snow),var(--grain),radial-gradient(120% 75% at 15% 0%,#1d5d57 0,#1d5d5700 58%),radial-gradient(90% 80% at 100% 100%,#051c1a 0,#051c1a00 62%),linear-gradient(165deg,#134843,#0a2f2c);
+  --satin:linear-gradient(180deg,#4d0614 0,#9b2338 20%,#c4495c 40%,#8d1b31 64%,#4a0613 100%);
+}
+
+/* ---------- Cinta superior, sello y alumbrado ---------- */
+[data-season=navidad] .topbar{background:var(--pine);color:#f4ead2}
+[data-season=navidad] .topbar span{color:var(--gold-light)}
+[data-season=navidad] .round-seal{background:var(--pine);color:#f3dca6}
+[data-season=navidad] .round-seal b{color:var(--gold-light)}
+
+/* Alumbrado: luces cálidas sobre el terciopelo del panel, como los alumbrados de Medellín; quietas hasta que se ven.
+   Van detrás del texto y alrededor de él, nunca en el centro. */
+.hero-lights{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-lights i{position:absolute;left:var(--x);top:var(--y);width:var(--s,14px);aspect-ratio:1;margin:calc(var(--s,14px) / -2) 0 0 calc(var(--s,14px) / -2);border-radius:50%;background:radial-gradient(circle,#fffbea 0 9%,#fbe3a3e6 20%,#f0c46b85 42%,#eab95b00 70%);opacity:.6;mix-blend-mode:screen}
+.hero-lights.on i{animation:nore-twinkle var(--d,3.6s) cubic-bezier(.45,0,.55,1) var(--w,0s) infinite alternate}
+.hero-lights i:nth-child(1){--x:11%;--y:9%;--s:26px;--d:3.4s}
+.hero-lights i:nth-child(2){--x:89%;--y:8%;--s:20px;--d:4.1s;--w:-1.2s}
+.hero-lights i:nth-child(3){--x:6%;--y:36%;--s:18px;--d:3.8s;--w:-2.6s}
+.hero-lights i:nth-child(4){--x:94%;--y:31%;--s:28px;--d:4.6s;--w:-.6s}
+.hero-lights i:nth-child(5){--x:9%;--y:66%;--s:24px;--d:3.2s;--w:-1.9s}
+.hero-lights i:nth-child(6){--x:92%;--y:60%;--s:16px;--d:4.4s;--w:-3.1s}
+.hero-lights i:nth-child(7){--x:16%;--y:91%;--s:20px;--d:3.9s;--w:-.3s}
+.hero-lights i:nth-child(8){--x:84%;--y:89%;--s:26px;--d:4.8s;--w:-2.2s}
+.hero-lights i:nth-child(9){--x:50%;--y:97%;--s:18px;--d:4.2s;--w:-1.5s}
+@keyframes nore-twinkle{from{opacity:.22;scale:.8}to{opacity:.95;scale:1.08}}
+.js:not(.hero-go):not(.motion-failed) .hero-lights{opacity:0}
+.hero-go .hero-lights{animation:nore-fade-in 1.2s cubic-bezier(.16,1,.3,1) .5s backwards}
+@keyframes nore-fade-in{from{opacity:0}}
+
+/* ---------- Cinta y moño (portada y cierre) ---------- */
+.gift-ribbon{position:absolute;left:0;right:0;top:var(--ribbon-top,58px);height:var(--ribbon-h,20px);background:var(--satin);box-shadow:0 8px 16px -8px #1b0208d9;pointer-events:none;z-index:0}
+.gift-ribbon::before{content:'';position:absolute;left:0;right:0;top:28%;height:1px;background:linear-gradient(90deg,#ffd7cf00,#ffd7cf73 30%,#ffd7cf73 70%,#ffd7cf00)}
+.gift-ribbon .bow{position:absolute;left:50%;top:50%;width:var(--bow,150px);height:auto;aspect-ratio:240/128;translate:-50% -45%;filter:drop-shadow(0 10px 10px #1b020899)}
+
+/* ---------- Portada: panel de terciopelo envuelto como un regalo ---------- */
+[data-season=navidad] .hero{align-items:stretch}
+[data-season=navidad] .hero-copy{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:132px clamp(28px,4vw,64px) 52px;border-radius:34px;background:var(--velvet-wine);color:var(--champagne);box-shadow:0 34px 60px -30px #3b0614b3,inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #e2bf7826}
+/* Filete dorado interior: el panel se lee como una tarjeta impresa, no como un bloque de color. */
+[data-season=navidad] .hero-copy::after{content:'';position:absolute;inset:12px;border:1px solid #e2bf7840;border-radius:24px;pointer-events:none;z-index:-1}
+[data-season=navidad] .hero-copy>*:not(.gift-ribbon):not(.hero-lights){position:relative;z-index:1}
+[data-season=navidad] .hero .eyebrow.is-navidad{display:block;color:var(--gold-light);letter-spacing:.28em}
+[data-season=navidad] .hero h1{color:var(--ivory)}
+[data-season=navidad] .hero h1 em{color:var(--champagne)}
+[data-season=navidad] .hero .intro{color:#f5dabfd9;margin-inline:auto}
+[data-season=navidad] .hero .button.is-navidad{background:var(--champagne);border-color:var(--champagne);color:var(--wine);box-shadow:0 16px 32px -14px #1b0208cc}
+@media(hover:hover) and (pointer:fine){[data-season=navidad] .hero .button.is-navidad:hover{background:var(--ivory)}}
+[data-season=navidad] .hero .text-link{color:var(--champagne);border-color:#f5dabf66;margin-inline:auto}
+[data-season=navidad] .hero-note{color:#f5dabfb3}
+[data-season=navidad] .hero-note span{color:var(--gold-light)}
+[data-season=navidad] .hero-visual{align-self:center}
+[data-season=navidad] .hero-visual:before{border-color:#c9a25a80}
+@media(min-width:761px){
+  [data-season=navidad] .hero-copy{--ribbon-top:52px;--ribbon-h:22px;--bow:176px}
+  [data-season=navidad] .hero h1{font-size:clamp(3rem,4.5vw,4.9rem)}
+}
+
+/* ---------- Guía de Navidad en la colección ---------- */
+/* Esferas: el índice de la guía. Cada una cuelga de un hilo dorado y lleva a su grupo. */
+.guide-cover{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.75fr) 2fr;align-items:center;gap:clamp(24px,4vw,64px);margin:0 0 4px;padding:0 0 6px}
+.guide-intro .eyebrow{margin-bottom:14px}
+.guide-title{font:400 clamp(36px,3.4vw,52px)/1.04 'Cormorant Garamond',Georgia,serif;color:var(--dark)}
+.guide-title em{font-style:italic}
+.guide-hint{margin-top:14px;font-size:14px;color:var(--muted)}
+.baubles{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,5vw,80px)}
+.baubles::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,#c9a25a00,#c9a25a 18%,#c9a25a 82%,#c9a25a00)}
+.bauble{--len:38px;--ball:128px;--tone:var(--velvet-pine);position:relative;display:flex;flex-direction:column;align-items:center;padding:var(--len) 0 0;border:0;background:none;color:var(--dark);cursor:pointer;transform-origin:50% 0;-webkit-tap-highlight-color:transparent}
+.bauble::before{content:'';position:absolute;top:0;left:50%;width:1px;height:calc(var(--len) + 4px);background:linear-gradient(#c9a25a,#a98238);translate:-50% 0}
+.bauble:nth-child(2){--len:74px;--tone:var(--velvet-wine)}
+.bauble:nth-child(3){--len:52px}
+.bauble-cap{position:relative;z-index:1;width:24px;height:12px;margin-bottom:-4px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#8f6a2b,#f1d79a 45%,#b58a39)}
+.bauble-cap::before{content:'';position:absolute;left:50%;top:-8px;width:9px;height:9px;border:1.5px solid #c9a25a;border-radius:50%;translate:-50% 0}
+.bauble-ball{position:relative;display:block;width:var(--ball);aspect-ratio:1;padding:6px;border-radius:50%;background:var(--tone);box-shadow:0 22px 34px -16px #361b2273,inset 0 0 0 1px #e2bf7840;transition:scale 160ms var(--ease-out,ease)}
+.bauble-ball img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1.5px #e2bf78}
+/* Brillo de vidrio: una luz arriba a la izquierda y una sombra abajo, como una esfera de verdad. */
+.bauble-ball::after{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#ffffffa6 0,#ffffff2e 14%,#ffffff00 36%),radial-gradient(circle at 50% 50%,#00000000 58%,#1b020840 100%);pointer-events:none}
+.bauble-label{display:grid;justify-items:center;gap:3px;margin-top:14px;max-width:15ch;font-size:14px;line-height:1.25;text-align:center}
+.bauble-label b{font:italic 400 20px/1 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+.bauble:active .bauble-ball{scale:.96}
+.bauble:focus-visible{outline:none}
+.bauble:focus-visible .bauble-ball{outline:2px solid var(--wine);outline-offset:4px}
+.bauble.swing{animation:nore-swing 2.4s cubic-bezier(.33,0,.25,1) var(--sd,0s) both}
+.bauble:nth-child(2){--sd:.12s}.bauble:nth-child(3){--sd:.24s}
+@media(hover:hover) and (pointer:fine){.bauble:hover{animation:nore-swing 1.8s cubic-bezier(.33,0,.25,1)}.bauble:hover .bauble-label{color:var(--wine)}}
+@keyframes nore-swing{0%{rotate:0deg}16%{rotate:4deg}36%{rotate:-3deg}56%{rotate:1.6deg}76%{rotate:-.7deg}100%{rotate:0deg}}
+
+/* Títulos numerados, como el índice de un catálogo impreso. Bajo los filtros fijos al saltar desde una esfera. */
+#products.season-guide .group-title{scroll-margin-top:96px}
+.group-n{flex:none;font:italic 400 .6em/1 'Cormorant Garamond',Georgia,serif;color:var(--gold);translate:0 -.06em}
+
+/* Fichas: la foto descansa en un marco de terciopelo, verde y vino alternos, con filete dorado (doble bisel). */
+#products.season-guide .product-image{padding:6px;background:var(--velvet-pine)}
+#products.season-guide .group .product:nth-child(even) .product-image{background:var(--velvet-wine)}
+#products.season-guide .product-image .food-photo{border-radius:72px 72px 12px 12px}
+#products.season-guide .product-image::after{content:'';position:absolute;inset:6px;border-radius:72px 72px 12px 12px;box-shadow:inset 0 0 0 1px #e2bf78a6;pointer-events:none;z-index:1}
+#products.season-guide .product-image .tag{z-index:2}
+
+/* Botón de la guía en los filtros: el pino lo distingue mientras no está elegido. */
+[data-season=navidad] .filters .chip-season:not([aria-pressed=true]){color:var(--pine);border-color:#0f3d3a40;background:#eef1ea}
+
+/* ---------- Empresas: la página verde del catálogo ---------- */
+[data-season=navidad] .business{margin:0 4%;padding-block:clamp(56px,7vw,96px);border-radius:40px;background:var(--velvet-pine);color:var(--champagne);box-shadow:0 34px 60px -32px #051c1ab3,inset 0 0 0 1px #e2bf7826}
+[data-season=navidad] .business-copy .eyebrow{color:var(--gold-light)}
+[data-season=navidad] .business-copy h2{color:var(--ivory)}
+[data-season=navidad] .business-copy h2 em{color:var(--champagne)}
+[data-season=navidad] .business-copy>p:not(.eyebrow){color:#f5dabfd9}
+[data-season=navidad] .business-copy small{color:#f5dabfa6}
+[data-season=navidad] .business-copy .button{background:var(--champagne);border-color:var(--champagne);color:var(--wine)}
+[data-season=navidad] .business-item{border-color:#e2bf7833;background:#fff9eff2;box-shadow:0 14px 28px -18px #051c1acc}
+
+/* ---------- Cierre: la contraportada, con cinta y moño ---------- */
+[data-season=navidad] .closing{padding-top:150px;background:var(--velvet-wine);box-shadow:0 34px 60px -32px #3b0614b3,inset 0 0 0 1px #e2bf7826}
+[data-season=navidad] .closing .eyebrow{color:var(--gold-light)}
+[data-season=navidad] .closing .button.light{background:var(--champagne);border-color:var(--champagne)}
+
+/* ---------- Pantalla de entrada: el telón es de terciopelo ---------- */
+[data-season=navidad] .splash-curtain::after{background:var(--snow),var(--grain),radial-gradient(ellipse 75% 55% at 50% 44%,#8c2141 0,#6a0f28 55%,#4c0718 100%)}
+[data-season=navidad] .splash-curtain::before{border-color:var(--gold-light);background:#560920}
+[data-season=navidad] .splash-line{color:var(--champagne)}
+
+/* ---------- Detalle: Compartir junto a Guardar ---------- */
+.detail-actions{display:flex;align-items:center;gap:8px;flex:none}
+.share svg{fill:none!important}
+
+/* ---------- Pantallas medianas y teléfono ---------- */
+@media(max-width:1100px){[data-season=navidad] .hero-copy{padding:120px 32px 44px}.guide-cover{grid-template-columns:1fr}.guide-intro{text-align:center}}
+@media(max-width:760px){
+  [data-season=navidad] .hero{padding-top:12px;gap:22px}
+  [data-season=navidad] .hero-copy{--ribbon-top:36px;--ribbon-h:16px;--bow:112px;padding:96px 20px 30px;border-radius:26px}
+  [data-season=navidad] .hero-copy::after{inset:8px;border-radius:19px}
+  [data-season=navidad] .hero .eyebrow.is-navidad{margin-bottom:12px;font-size:10px;letter-spacing:.22em}
+  [data-season=navidad] .hero .intro{margin-block:16px 22px}
+  /* En el teléfono la portada es solo el panel: la guía (esferas con fotos) llega en la primera pantalla. */
+  [data-season=navidad] .hero-visual{display:none}
+  .guide-intro{display:none}
+  .baubles{gap:10px}
+  .guide-cover{margin-top:2px}
+  .bauble{--len:16px;--ball:86px}
+  .bauble:nth-child(2){--len:40px}
+  .bauble:nth-child(3){--len:28px}
+  .bauble-ball{padding:4px}
+  .bauble-ball::after{inset:4px}
+  .bauble-label{margin-top:10px;font-size:12px;max-width:11ch}
+  .bauble-label b{font-size:17px}
+  #products.season-guide .group-title{scroll-margin-top:132px}
+  #products.season-guide .product-image{padding:5px}
+  #products.season-guide .product-image .food-photo,#products.season-guide .product-image::after{border-radius:59px 59px 9px 9px}
+  #products.season-guide .product-image::after{inset:5px}
+  [data-season=navidad] .business{margin:0 12px;border-radius:28px;padding:44px 20px}
+  [data-season=navidad] .closing{--ribbon-top:30px;--ribbon-h:14px;--bow:100px;padding-top:110px}
+}
+@media(max-width:400px){.share{width:36px;padding:0;justify-content:center}.share span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+@media(prefers-reduced-motion:reduce){
+  .hero-lights.on i,.hero-go .hero-lights,.bauble.swing,.bauble:hover{animation:none}
+}
+[data-season=navidad] .closing{position:relative;overflow:hidden;isolation:isolate}
+[data-season=navidad] .closing>*:not(.gift-ribbon){position:relative;z-index:1}
+
+/* ---------- Encargos de temporada: modal que invita a reservar (presentation/promos.js) ---------- */
+/* La foto descansa en terciopelo vino con cinta y moño, como la portada; a la derecha, el texto y la elección.
+   En el teléfono es una hoja inferior: foto arriba, botón de WhatsApp y autorización siempre a la vista abajo. */
+.promo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,3.5vw,40px);align-items:start}
+.promo-media{--ribbon-top:28px;--ribbon-h:16px;--bow:118px;position:relative;isolation:isolate;overflow:hidden;padding:56px 16px 16px;border-radius:28px;background:var(--velvet-wine,#650d28);box-shadow:inset 0 0 0 1px #e2bf7833}
+.promo-photo{position:relative;z-index:1;margin:0;aspect-ratio:4/5;overflow:hidden;border-radius:150px 150px 16px 16px;box-shadow:0 0 0 1px #e2bf78a6,0 20px 34px -20px #1b0208cc}
+.promo-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.promo-copy{padding-top:6px}
+.promo-copy .eyebrow{color:var(--gold);letter-spacing:.24em}
+.promo-copy h2{font-size:clamp(34px,3.6vw,46px);line-height:1.02;margin-bottom:14px}
+.promo-copy h2 em{color:var(--wine)}
+.promo-text{font-size:15px;line-height:1.65;color:var(--muted)}
+.promo-points{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.promo-points li{position:relative;padding-left:24px;font-size:14px;line-height:1.5;color:var(--dark)}
+.promo-points li::before{content:'✦';position:absolute;left:0;top:0;color:var(--gold);font-size:12px}
+.promo-options{display:grid;gap:10px;margin:20px 0 0;padding:0;border:0;min-width:0}
+.promo-options legend{margin-bottom:10px;padding:0;font-size:14px;font-weight:600;color:var(--dark)}
+.promo-options legend span{font-weight:400;color:var(--muted)}
+.promo-option{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;align-items:center;gap:14px;width:100%;padding:9px 14px 9px 9px;border:1px solid var(--line);border-radius:20px;background:#fffdf8;color:var(--dark);text-align:left;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,scale 160ms var(--ease-out,ease)}
+.promo-option img{width:76px;height:58px;object-fit:cover;border-radius:14px}
+.promo-option strong{display:block;font:500 20px/1.1 'Cormorant Garamond',Georgia,serif}
+.promo-option small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.promo-check{position:relative;width:24px;height:24px;border-radius:50%;border:1.5px solid #cdb9a0;transition:background-color .2s ease,border-color .2s ease}
+.promo-option[aria-pressed=true]{border-color:var(--wine);background:#fff6ef;box-shadow:inset 0 0 0 1px var(--wine)}
+.promo-option[aria-pressed=true] .promo-check{background:var(--wine);border-color:var(--wine)}
+.promo-option[aria-pressed=true] .promo-check::after{content:'';position:absolute;left:7px;top:3.5px;width:6px;height:11px;border:solid var(--cream);border-width:0 2px 2px 0;rotate:45deg}
+.promo-option:active{scale:.985}
+@media(hover:hover) and (pointer:fine){.promo-option:hover{border-color:#cfb497}}
+.modal-promo .modal-foot{display:grid;gap:10px;border-top:1px solid #eadfce}
+.promo-consent{margin:0}
+.promo-consent.invalid{margin-inline:-8px;padding:10px 8px;border-radius:14px;background:#fbe9e5;box-shadow:inset 0 0 0 1.5px #a3262b}
+.modal-promo .consent-error{margin:0}
+.promo-send{width:100%;justify-content:center;gap:12px;margin:0;font-size:15px!important;min-height:52px}
+.promo-send svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.promo-foot-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.promo-foot-row .plain-link{margin:0;font-size:13px}
+.promo-foot-row small{font-size:12px;line-height:1.4;color:var(--muted);text-align:right}
+@media(min-width:761px){
+  dialog.modal-promo{width:min(900px,calc(100% - 48px))}
+  .modal-promo .modal-foot{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:22px}
+  .modal-promo .promo-consent,.modal-promo .consent-error{grid-column:1/-1}
+  .promo-send{grid-column:2;grid-row:3;width:auto;padding-inline:28px}
+  .promo-foot-row{grid-column:1;grid-row:3;justify-content:flex-start}
+  .promo-foot-row small{text-align:left}
+}
+@media(max-width:760px){
+  .promo{display:block}
+  .promo-media{--ribbon-top:20px;--ribbon-h:13px;--bow:92px;padding:40px 10px 10px;border-radius:22px}
+  .promo-photo{aspect-ratio:16/10;border-radius:110px 110px 12px 12px}
+  .promo-copy{padding-top:18px}
+  .promo-copy h2{font-size:32px}
+  .promo-option{grid-template-columns:64px minmax(0,1fr) 22px;gap:12px}
+  .promo-option img{width:64px;height:50px}
+  .promo-option strong{font-size:18px}
+  .promo-foot-row small{max-width:26ch}
+  .modal-promo .modal-foot{gap:8px}
+}
+
+/* Grupo «Encargos de Navidad» de la guía: tarjetas que abren su modal. En el teléfono, la tercera va a lo ancho. */
+.promo-card .promo-price{font-size:13px;font-weight:600;color:var(--wine)}
+#products.season-guide .promo-group .product-image{background:var(--velvet-wine)}
+#products.season-guide .promo-group .product:nth-child(even) .product-image{background:var(--velvet-pine)}
+#products .promo-card .product-image .tag{background:var(--pine);color:var(--champagne)}
+@media(max-width:760px){
+  #products .promo-group .promo-card:nth-child(3){grid-column:1/-1}
+  #products .promo-group .promo-card:nth-child(3) .product-image{aspect-ratio:16/9!important}
+  #products .promo-group .promo-card:nth-child(3) .product-image .food-photo,#products.season-guide .promo-group .promo-card:nth-child(3) .product-image::after{border-radius:59px 59px 9px 9px}
+}
+
+/* Cuatro esferas en el teléfono: un poco más pequeñas para que quepan en una fila. */
+@media(max-width:760px){
+  .baubles:has(.bauble:nth-child(4)){gap:6px}
+  .baubles:has(.bauble:nth-child(4)) .bauble{--ball:72px}
+  .baubles:has(.bauble:nth-child(4)) .bauble-label{max-width:9ch;font-size:11px}
+}
+.bauble:nth-child(4){--len:30px;--tone:var(--velvet-wine)}
+.bauble:nth-child(4){--sd:.36s}
+@media(max-width:760px){.bauble:nth-child(4){--len:20px}}
+.promo-media .gift-ribbon{z-index:2}
+.promo-send>span{font:inherit;line-height:1.2}
+/* Precio real (si el encargo está en el catálogo) y nota de imagen ilustrativa. */
+.promo-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:14px;font-size:14px;color:var(--muted)}
+.promo-price strong{font-size:19px;color:var(--wine)}
+.promo-price .plain-link{margin:0;font-size:13px}
+.promo-note{position:relative;z-index:1;margin:8px 0 -6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#f5dabf99}
+.promo-card .promo-price{display:block;margin-top:0}
+.promo-card .promo-price small{font-size:11px;font-weight:400;color:var(--muted)}

@@ -104,3 +104,19 @@ export function relatedProducts(products, selectedIds, pairings = {}, limit = 3)
   }
   return found.slice(0, limit);
 }
+/**
+ * Guía de temporada: cada grupo con sus productos, en el orden escrito. Un producto sale una sola vez (en el primer
+ * grupo que lo nombre) y los ids que no existan se ignoran; `npm run check` avisa de ambos casos antes de publicar.
+ * `cover` es el producto cuya foto representa al grupo (el indicado, o el primero con foto).
+ */
+export function seasonGroups(products, groups = []) {
+  const used = new Set();
+  return groups.map(({title, items = [], cover}) => {
+    const list = items.map(id => products.find(product => product.id === id)).filter(product => {
+      if (!product || used.has(product.id)) return false;
+      used.add(product.id);
+      return true;
+    });
+    return {title, products: list, cover: list.find(product => product.id === cover) ?? list.find(product => product.image) ?? list[0] ?? null};
+  }).filter(group => group.products.length);
+}

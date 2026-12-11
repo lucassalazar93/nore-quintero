@@ -15,7 +15,22 @@ Boutique de repostería y regalos en Medellín. Cálida, editorial, hecha a mano
 | Forma | Arcos: marcos de foto con esquinas superiores muy redondas, botones en píldora, modales de 28–32 px |
 | Voz | Cercana, en español, sin lenguaje técnico. «Mi selección», «cotizar», «Del alma al paladar» |
 
-Orden de hojas de estilo, sin reordenar: `base`, `boutique`, `responsive`, `pricing`, `funnel`, `shop`, `motion`, `modal`.
+Orden de hojas de estilo, sin reordenar: `base`, `boutique`, `responsive`, `pricing`, `funnel`, `shop`, `motion`, `modal`, `splash`, `season`.
+
+## Temporadas (modo Navidad)
+
+El sitio se viste de temporada solo entre dos fechas y vuelve solo a su versión de siempre. Es una capa encima: mismas fuentes, arcos, píldoras y voz. El sistema completo (referencias, paleta, piezas, reglas y verificación) está en la skill del proyecto `.claude/skills/nore-navidad-lujo/SKILL.md`; aquí, lo esencial.
+
+- **Idea**: una guía de regalos editorial, como el catálogo impreso de una casa de lujo. Terciopelo vino y verde, cinta satinada con moño, esferas colgantes con la foto del producto, índice numerado y copos tono sobre tono casi invisibles.
+- **Cuándo**: `<meta name="nore-season" content="navidad 2026-12-01 2026-12-31">` en `index.html`. Un guion en el `<head>` compara con la fecha del visitante, pone `data-season="navidad"` en `<html>` y el verde en la barra del navegador. `?temporada=navidad` o `?temporada=off` lo fuerzan para probar.
+- **Textos**: pares `.not-navidad` / `.is-navidad` en `index.html` (cinta superior, entrada, portada, empresas, cierre, asesoría). El moño es un solo símbolo SVG (`#nore-bow`) al inicio del `<body>`.
+- **Portada**: el bloque de texto es un panel de terciopelo vino con filete dorado, cinta y moño arriba y el alumbrado (nueve luces cálidas) alrededor del texto. En PC la foto sigue en su arco al lado, con el sello «Feliz Navidad»; en el teléfono la portada es solo el panel para que la guía llegue en la primera pantalla.
+- **Colección**: el filtro «✦ Navidad» va primero y es la vista inicial. Arriba, «Elige la ocasión» con tres esferas colgantes (índice): cada una baja a su grupo numerado (01 Para regalar · 02 Para la mesa de Navidad · 03 Para novenas y reuniones). En la guía, la foto de cada tarjeta descansa en un marco de terciopelo verde y vino alternos con filete dorado. Grupos de 6 y 12 para llenar filas en 2 y 3 columnas. Contenido en `content/season.js`.
+- **Empresas** en terciopelo verde y **cierre** en vino con cinta y moño. La **entrada** sube un telón de terciopelo.
+- **Encargos de Navidad** (modales que invitan a reservar): cena (rollo de carne y cañón de cerdo, se elige uno o los dos), caja navideña y panna cotta italiana en presentación individual (está en el catálogo: el modal enlaza a su ficha). Ningún encargo muestra precio, ni en el modal ni en su tarjeta: «Precio al cotizar». Aparecen solos al quedarse en su grupo de la guía, con reglas que evitan estorbar (nunca al entrar, máximo 2 por visita, separados, ninguno tras escribir por WhatsApp), y siempre desde el grupo «04 Encargos de Navidad» y su esfera. El botón abre WhatsApp con el mensaje del encargo, tras la misma autorización de datos. Es la única excepción a «sin avisos que aparezcan solos» y vale solo en temporada.
+- **Paleta**: vino de la casa, verde `#0f3d3a`, champaña `#f5dabf` y oro claro `#e2bf78` sobre oscuro. La crema sigue dominando; entre dos superficies oscuras siempre hay crema.
+- **Movimiento**: el alumbrado titila (`opacity`, `scale`) solo con la portada a la vista; las esferas se mecen una vez, amortiguadas, al aparecer y al pasar el ratón. Nada más en bucle. Con movimiento reducido, todo quieto.
+- **Honestidad**: sin fechas límite, cupos, contadores ni «más vendido». «Pide con tiempo: Nore te confirma la fecha» es la única nota de tiempo.
 
 ## Movimiento
 
@@ -60,6 +75,7 @@ Una idea rectora: **el sitio se despliega como un regalo**. Una portada ensayada
 - **Producto**: la foto de la tarjeta viaja al detalle y vuelve (con `Escape` también). Abrir otro producto desde el detalle cambia el contenido en el sitio.
 - **Producto insignia** (`highlight` en el catálogo; hoy, Caja Deluxe): el único elemento con animación continua. Marco dorado con una luz que lo recorre (7 s por vuelta), un destello que cruza la foto cada 6,5 s y tres chispas; en el detalle, destello y chispas. Solo `rotate`, `translate`, `scale` y `opacity`; en la colección se pausa fuera de pantalla (clase `lit`). Con movimiento reducido queda el marco quieto. Es una excepción deliberada a la regla 7 y vale porque es uno solo: `npm run check` falla si hay más de un producto con `highlight`.
 - **Selección**: la miniatura vuela al botón «Mi selección», el botón muestra una marca, la barra inferior confirma con el nombre del producto y el total se acomoda con resorte. Al quitar un producto, su fila sale y las demás se deslizan a su lugar.
+- **Compartir un producto**: en el detalle, «Compartir» junto a «Guardar». En el teléfono abre el menú del sistema (WhatsApp, Instagram…); en el computador copia el enlace y el botón dice «Enlace copiado». El enlace (`#producto/<id>`) abre ese detalle a quien lo recibe, con la colección detrás; al cerrarlo, la dirección se limpia. Bajo 400 px el botón queda solo con su icono.
 - **Visor de fotos** (`presentation/viewer.js`, `#photo-dialog`): en el detalle la foto va recortada; el botón «Ampliar» o un toque sobre la foto la abre completa a pantalla entera sobre fondo oscuro. Pellizco o doble toque para acercar (hasta 4×), arrastrar para recorrerla, deslizar a los lados para cambiar de foto y hacia abajo para cerrar; con ratón, clic o rueda. La pista de uso sale una vez por visita. Se abre encima del detalle, que sigue ahí al cerrar.
 - **Fotos**: las que aún no han llegado esperan invisibles y se funden al cargar; el detalle muestra la miniatura mientras llega la foto grande.
 - **Hilo de lectura y sección activa en el menú**: constantes y discretos.
@@ -104,7 +120,7 @@ Reglas de honestidad: nada de escasez inventada, contadores, «los más vendidos
 
 - **Datos que faltan**: sin globos del navegador. Cada campo se marca en su sitio y dice qué hacer («Elige la fecha del evento.»), la pantalla va al primero y la marca se va al escribir (`presentation/forms.js`). Lo no obligatorio lleva la etiqueta «Opcional».
 - **Autorización de datos**: si se intenta enviar sin marcarla, la casilla se resalta, se sacude y aparece «Marca la casilla de arriba para autorizar y poder enviar tu mensaje.» No se abre WhatsApp hasta marcarla.
-- **Permiso del mapa de Google**: una pregunta directa («¿Quieres ver nuestro mapa de Google?»), qué pasa si sí y si no, y dos respuestas con el mismo peso: «No, gracias» y «Sí, mostrar el mapa». Nunca títulos vagos ni términos técnicos.
+- **Permiso del mapa de Google**: se pide donde está el mapa, no al entrar. El aviso flotante que salía al abrir la página tapaba la colección en el teléfono; el mapa no carga nada de Google hasta que la persona toca «Sí, mostrar el mapa» en su recuadro, y la elección se cambia en «Configurar preferencias». El aviso (`#cookie-banner`) sigue en el HTML, sin mostrarse. Siempre una pregunta directa, nunca títulos vagos ni términos técnicos.
 - **Dinero**: siempre en pesos colombianos con puntos de miles ($25.000), también mientras la persona escribe.
 
 ## Dependencias

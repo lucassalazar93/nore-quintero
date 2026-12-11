@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {products,catalog} from '../dist/src/content/products.js';
 import {siteConfig} from '../dist/src/config/site.js';
 import {calendar,pairings,corporate} from '../dist/src/content/funnel.js';
+import {seasons} from '../dist/src/content/season.js';
 const root=resolve('dist');
 function walk(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(resolve(dir,e.name)):[resolve(dir,e.name)]);}
 let count=0;
@@ -65,6 +66,33 @@ for(const [section,list] of Object.entries(pairings.bySection)){if(!sections.has
 for(const service of corporate){for(const id of service.options)if(!ids.has(id))throw Error('Servicio para empresas con producto inexistente: '+service.id+' → '+id);for(const id of service.prompt??[])if(!service.options.includes(id))throw Error('Aviso de empresas fuera de las opciones del servicio: '+service.id+' → '+id);}
 console.log(`Embudo: ${calendar.length} fechas especiales, combinaciones por sección y ${corporate.length} servicios para empresas verificados.`);
 const page=readFileSync(resolve(root,'index.html'),'utf8');
+// Temporada: fechas válidas en la meta de index.html, contenido para esa temporada y una guía sin ids rotos ni repetidos.
+const seasonMeta=(page.match(/<meta name="nore-season" content="([^"]*)"/)||[])[1];
+let seasonNote='sin temporada configurada';
+if(seasonMeta!==undefined){
+ const [name,from,to]=seasonMeta.split(' '),date=/^\d{4}-\d{2}-\d{2}$/;
+ if(!name||!date.test(from||'')||!date.test(to||'')||from>to)throw Error('<meta name="nore-season"> debe ser «nombre AAAA-MM-DD AAAA-MM-DD», con la fecha inicial antes de la final');
+ const season=seasons[name];if(!season)throw Error('La temporada «'+name+'» de index.html no está en content/season.js');
+ const used=new Set();
+ for(const group of season.groups){if(!group.title||!group.items?.length)throw Error('Grupo de temporada sin título o vacío en '+name);if(group.cover&&!group.items.includes(group.cover))throw Error('La portada del grupo «'+group.title+'» no está en el grupo: '+group.cover);for(const id of group.items){if(!ids.has(id))throw Error('Guía de temporada con producto inexistente: '+id);if(used.has(id))throw Error('Producto repetido en la guía de temporada: '+id);used.add(id);}}
+ if(!page.includes('class="is-'+name)&&!page.includes(' is-'+name))throw Error('index.html no tiene textos de temporada (.is-'+name+')');
+ // Encargos de temporada: fotos presentes (grande y de 560 px), textos y mensaje completos, disparadores de la guía.
+ const promoIds=new Set(),groupsCount=season.groups.length+((season.promos??[]).length?1:0);
+ for(const promo of season.promos??[]){
+  if(!promo.id||promoIds.has(promo.id))throw Error('Encargo sin id o repetido: '+promo.id);promoIds.add(promo.id);
+  for(const field of ['kicker','title','text','cta','message','image'])if(!promo[field])throw Error('Falta "'+field+'" en el encargo '+promo.id);
+  if(!promo.card?.title||!promo.card?.text||!promo.card?.image)throw Error('Falta la tarjeta (card) del encargo '+promo.id);
+  const files=[promo.image,promo.card.image,...(promo.options??[]).map(o=>o.image)];
+  for(const file of files)for(const dir of ['navidad','navidad/sm'])if(!existsSync(resolve(root,'assets',dir,file)))throw Error('Falta la foto '+dir+'/'+file+' del encargo '+promo.id);
+  if(promo.options){if(!promo.message.includes('{items}'))throw Error('El mensaje del encargo '+promo.id+' necesita {items}');for(const o of promo.options)if(!o.name||!o.text||!o.label)throw Error('Opción incompleta en el encargo '+promo.id);}
+  if(promo.product&&!ids.has(promo.product))throw Error('El encargo '+promo.id+' apunta a un producto inexistente: '+promo.product);
+  if(promo.trigger&&!/^guia-\d+$/.test(promo.trigger))throw Error('Disparador inválido en el encargo '+promo.id+': usa guia-1, guia-2…');
+  if(promo.trigger&&Number(promo.trigger.slice(5))>groupsCount)throw Error('El encargo '+promo.id+' apunta a un grupo que no existe: '+promo.trigger);
+ }
+ if(promoIds.size&&!page.includes('id="promo-dialog"'))throw Error('Faltan el diálogo de encargos (#promo-dialog) en index.html');
+ seasonNote=`${name} del ${from} al ${to}, ${used.size} productos en la guía y ${promoIds.size} encargos`;
+}
+console.log('Temporada: '+seasonNote+'.');
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(siteConfig.email))throw Error('Correo de la tienda inválido en config/site.js');
 if(!page.includes('mailto:'+siteConfig.email))throw Error('El correo del pie de página no coincide con config/site.js');
 // Vista previa al compartir: dirección absoluta del sitio publicado e imagen presente y liviana.
